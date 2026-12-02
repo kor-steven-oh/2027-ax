@@ -8,7 +8,9 @@
 
 ## 랜딩 페이지 히어로
 
-[index.html](index.html)을 브라우저에서 열면 된다. HTML, CSS, JavaScript와 로컬 미디어 파일을 함께 둔다.
+[AX Challenge 랜딩 페이지 열기](https://kor-steven-oh.github.io/2027-ax/ax-challenge-landing/)
+
+HTML, CSS, JavaScript와 로컬 미디어 파일을 함께 둔다.
 
 [10초 영상](ax-match-cut.mp4) · [영상 순서대로 50컷 보기](ax-hero-contact-sheet.jpg) · [전문 분야 사진 8장](ax-research-contact-sheet.jpg) · [전체 사진 72장](assets/ax/)
 
