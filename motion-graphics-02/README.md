@@ -2,7 +2,7 @@
 
 1920 × 1080 · 25 fps · 8.4초. 중앙의 S.LSI 워드마크를 기준으로 25개 화면이 두 번 교차합니다. 첫 번째 몽타주는 빠르게 지나가고 두 번째는 후반으로 갈수록 각 화면에 오래 머뭅니다. [원본 레퍼런스](https://www.instagram.com/p/DgOBZGSMFSz/)
 
-- [AX Challenge 플레이어](https://kor-steven-oh.github.io/2027-ax/motion-graphics-02/)를 열면 소리가 켜진 상태로 시작합니다. 브라우저가 자동 재생을 제한하면 재생 버튼을 누르세요. 방향키로 한 프레임씩 이동하고 M으로 소리를 전환할 수 있습니다.
+- <a href="https://kor-steven-oh.github.io/2027-ax/motion-graphics-02/" target="_blank" rel="noopener noreferrer">AX Challenge 플레이어</a>를 열면 소리가 켜진 상태로 시작합니다. 브라우저가 자동 재생을 제한하면 재생 버튼을 누르세요. 방향키로 한 프레임씩 이동하고 M으로 소리를 전환할 수 있습니다.
 - [FHD MP4](never-static.mp4)에는 레퍼런스의 오디오 트랙이 들어 있습니다.
 - [원본과 가로 버전 비교](reference-review.jpg)에서 각 쌍의 왼쪽은 원본, 오른쪽은 같은 시각의 가로 버전입니다.
 

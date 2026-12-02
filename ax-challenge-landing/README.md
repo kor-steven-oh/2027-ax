@@ -8,7 +8,7 @@
 
 ## 랜딩 페이지 히어로
 
-[AX Challenge 랜딩 페이지 열기](https://kor-steven-oh.github.io/2027-ax/ax-challenge-landing/)
+<a href="https://kor-steven-oh.github.io/2027-ax/ax-challenge-landing/" target="_blank" rel="noopener noreferrer">AX Challenge 랜딩 페이지 열기</a>
 
 HTML, CSS, JavaScript와 로컬 미디어 파일을 함께 둔다.
 
