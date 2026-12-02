@@ -7,7 +7,7 @@ const chapters = [
   [5.76, "AI · Mission"],
   [6.76, "렌더와 그리드"],
   [7.4, "브랜드 목업"],
-  [8.2, "엔딩"],
+  [8.2, "AX Challenge · 엔딩"],
 ];
 const audio = document.querySelector("audio");
 const play = document.querySelector("#play");
@@ -61,7 +61,7 @@ function refresh() {
   seek.value = seconds;
   progressBar.style.transform = "scaleX(" + seconds / duration + ")";
   clock.textContent = "0:" + String(Math.floor(frame / fps)).padStart(2, "0") + "." +
-    String(frame % fps).padStart(2, "0") + " / 0:08.10";
+    String(frame % fps).padStart(2, "0") + " / 0:10.20";
   render();
 }
 

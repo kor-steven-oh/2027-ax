@@ -9,6 +9,7 @@
   const clock = document.querySelector('#clock');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const draw = createBillboard(document.querySelector('#board'));
+  const billboardTime = 436 / 60;
   let parked = false;
   let x = 0, y = 0, targetX = 0, targetY = 0, frame = 0;
 
@@ -40,22 +41,24 @@
   picture.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse') aim(0,0)});
 
   function sync() {
-    const time=parked ? 10 : video.currentTime;
-    const live=parked || time>=8;
+    const duration=Number.isFinite(video.duration) ? video.duration : 8;
+    const time=parked ? duration : video.currentTime;
+    const live=parked || time>=billboardTime;
     theater.classList.toggle('live',live);
     theater.classList.toggle('playing',!video.paused);
-    play.textContent=parked || video.ended ? '다시 재생' : video.paused ? '영상 재생' : '일시정지';
+    play.textContent=parked || video.ended ? '다시 재생' : !video.paused ? '일시정지' :
+      !video.muted && time===0 ? '소리와 함께 재생' : '영상 재생';
     picture.tabIndex=live && !motion.matches ? 0 : -1;
     skip.disabled=live;
     skip.textContent=live ? (motion.matches ? '전광판' : '포인터로 둘러보기') : '전광판 보기 ↗';
-    clock.textContent='00:'+String(Math.floor(time)).padStart(2,'0')+' / 00:10';
-    track.style.transform='scaleX('+Math.min(time/10,1)+')';
+    clock.textContent='00:'+String(Math.floor(time)).padStart(2,'0')+' / 00:'+String(Math.round(duration)).padStart(2,'0');
+    track.style.transform='scaleX('+Math.min(time/duration,1)+')';
     sound.textContent=video.muted ? '소리 켜기' : '소리 끄기';
     sound.setAttribute('aria-pressed',String(!video.muted));
   }
   function park() { video.pause(); parked=true; sync() }
-  async function start(restart=false) {
-    if (restart || parked || video.ended) {
+  async function start() {
+    if (parked || video.ended) {
       parked=false; video.currentTime=0;
       cancelAnimationFrame(frame); frame=0; x=y=targetX=targetY=0; draw?.();
     }
@@ -65,7 +68,7 @@
   skip.addEventListener('click',park);
   sound.addEventListener('click',()=>{
     video.muted=!video.muted;
-    if (!video.muted && (video.paused || video.ended)) start(parked || video.ended);
+    if (!video.muted && video.paused) start();
     sync();
   });
   for(const event of ['timeupdate','pause','play','ended','volumechange','loadedmetadata']) video.addEventListener(event,sync);

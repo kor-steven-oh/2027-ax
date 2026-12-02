@@ -2,7 +2,7 @@
 
 const canvas = document.querySelector("canvas");
 const ctx = canvas.getContext("2d", { alpha: false });
-const fps = 25, duration = 8.4;
+const fps = 25, duration = 10.8;
 const carbon = "#101010", ivory = "#f2f1eb", signal = "#c7ff64";
 const cx = 480, cy = 246, markWidth = 264, markHeight = 64;
 const mockups = new Image();
@@ -68,7 +68,7 @@ function photo(tile, zoom = 1, shiftY = 0) {
     w - 2, h - 2, (960 - 960*zoom)/2, (540 - 540*zoom)/2 + shiftY, 960*zoom, 540*zoom);
 }
 function footer(n, color) {
-  text("F " + String(n).padStart(4, "0") + " / 0210", 36, 518, 7.5, color);
+  text("F " + String(n).padStart(4, "0") + " / 0270", 36, 518, 7.5, color);
   text("00:00:" + String(Math.floor(n / 25)).padStart(2,"0") + ":" + String(n % 25).padStart(2,"0"),
     924, 518, 7.5, color, {align:"right"});
 }

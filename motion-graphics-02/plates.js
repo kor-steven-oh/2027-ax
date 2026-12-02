@@ -57,32 +57,64 @@ function safePlate() {
   const g=ctx.createLinearGradient(0,0,230,540);
   for(const [p,c] of [[0,"#101010"],[.35,"#141414"],[.53,"#353535"],[.66,"#171717"],[1,"#101010"]])g.addColorStop(p,c);
   rect(0,0,960,540,g);
-  lines(["COMPOSITION   AX_CHALLENGE_16x9","1920 × 1080  ·  25 FPS  ·  00:00:08:10"],83,61,ivory,9,15);
+  lines(["COMPOSITION   AX_CHALLENGE_16x9","1920 × 1080  ·  25 FPS  ·  00:00:10:20"],83,61,ivory,9,15);
   [0,19,39].forEach((inset,i)=>stroke(82+inset,94+inset,796-inset*2,348-inset*2,["#b1b1ac","#70706d","#4d4d49"][i],.65));
   text("ACTION SAFE",109,126,7,"#aaa");text("TITLE SAFE",132,150,7,"#aaa");
   target(480,365,ivory,5);line(83,461,878,461,"#888",.7);text("[50%]    FULL     □ SAFE     ▦ GRID",83,480,8,ivory);
 }
 function construction(n, dark, end = false) {
   const fg=dark?ivory:carbon, g=dark?"#6b6b66":"#8d8e89";
-  const x=cx-markWidth/2,y=cy-markHeight/2;
-  for(const xx of [x,cx+markWidth/2])line(xx,0,xx,540,g,.7);
-  for(const yy of [y,y+markHeight])line(0,yy,960,yy,g,.7);
+  const ending = end && n >= 205;
+  const expand = ending ? endingExpansion(n) : 0;
+  const width = mix(markWidth, endingTitleWidth, expand), height = mix(markHeight, endingTitleHeight, expand);
+  const x = cx - width / 2, y = cy - height / 2;
+  if (ending) {
+    // The expanding drafting area reveals each annotation as its guide reaches it.
+    const reach = smooth(progress(n, 205, 227));
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 620 * reach, 480 * reach, 0, 0, 2 * Math.PI);
+    ctx.clip();
+  }
+  for(const xx of [x,cx+width/2])line(xx,0,xx,540,g,.7);
+  for(const yy of [y,y+height])line(0,yy,960,yy,g,.7);
   if(dark){
-    for(const xx of [x-17,cx+markWidth/2+17])line(xx,0,xx,540,"#585851",.65);
-    for(const yy of [y-15,y+markHeight+15])line(0,yy,960,yy,"#585851",.65);
-    text("CLEAR SPACE   u = 24",x+7,y+markHeight+24,8,fg);
-    if(end || n>=177) text("MODULE   24 × 24",x+7,y+markHeight+38,8,fg);
+    for(const xx of [x-17,cx+width/2+17])line(xx,0,xx,540,"#585851",.65);
+    for(const yy of [y-15,y+height+15])line(0,yy,960,yy,"#585851",.65);
+    text("CLEAR SPACE   u = 24",x+7,y+height+24,8,fg);
+    if(end || n>=177) text("MODULE   24 × 24",x+7,y+height+38,8,fg);
     if(n>=177) {
       for(const yy of [62,456]) line(0,yy,960,yy,g,.6);
-      line(x,357,x+markWidth,357,g);text("528",cx,371,8,fg,{align:"center"});
-      text("H = 128",x+markWidth+27,cy+4,7,fg);
+      line(x,357,x+width,357,g);text(String(Math.round(width*2)),cx,371,8,fg,{align:"center"});
+      text("H = "+Math.round(height*2),x+width+27,cy+4,7,fg);
       text("CAPTION SAFE",817,53,7,fg);
     }
   } else lines(["S.LSI","AX CHALLENGE"],78,310,fg,8,13);
   lines(["S.LSI /","CONSTRUCTION",end?"03 / 06":dark?"02 / 06":"01 / 06"],72,100,fg,8,13);
   target(857,142,fg,5);lines(["ASK","TEST","LEARN"],75,418,fg,8,12);
   lines(["Mission","BRIEF / 06"],706,419,fg,8,12);
-  if(n>=205){line(cx-52,164,cx-52,y-5,signal,.6);line(cx-52,164,642,164,signal,.6);text("SCREEN    SIGNAL_POINT  + + +",659,171,9,signal);text("AX Challenge",680,457,21,ivory,{mono:false,bold:true});}
+  if (ending) {
+    line(cx-52,164,cx-52,y-5,signal,.6);
+    line(cx-52,164,642,164,signal,.6);
+    text("SCREEN    SIGNAL_POINT  + + +",659,171,9,signal);
+    ctx.restore();
+
+    const measure = smooth(progress(n, 211, 224));
+    ctx.save();
+    ctx.globalAlpha = smooth(progress(n, 211, 216)) * (1 - smooth(progress(n, 224, 229)));
+    for (const edge of [x, x + width]) {
+      const tip = mix(edge, cx, measure);
+      line(edge, 357, tip, 357, signal, 1);
+      line(tip, 353, tip, 361, signal, 1.5);
+    }
+    ctx.restore();
+
+    const caption = smooth(progress(n, 243, 249));
+    ctx.save();
+    ctx.globalAlpha = caption;
+    text("Coming soon", cx, mix(347, 340, caption), 18, signal, {align:"center"});
+    ctx.restore();
+  }
 }
 function systemStrip(dark) {
   const c=dark?ivory:carbon;
@@ -201,11 +233,11 @@ function renderQueue(n) {
   [[0,0],[1,0],[2,0],[2,1],[2,2],[3,2],[4,2]].forEach(([x,y])=>rect(220+x*22,69+y*22,13,13,ivory));
   text("RENDER QUEUE",182,354,8,ivory);text("AX_CHALLENGE_16x9.mp4",182,378,18,ivory,{mono:false,bold:true});
   stroke(182,395,597,29,"#989891");
-  lines(["FORMAT     H.264     /     1920 × 1080","DURATION   00:00:08:10     /     AAC 48 kHz"],182,467,ivory,7,13);
-  const filled=Math.floor(27*n/210);
+  lines(["FORMAT     H.264     /     1920 × 1080","DURATION   00:00:10:20     /     AAC 48 kHz"],182,467,ivory,7,13);
+  const filled=Math.floor(27*n/(duration*fps));
   for(let i=0;i<filled;i++)rect(187+i*21,400,16,18,i===filled-1?signal:ivory);
-  text("RENDERING   "+String(n).padStart(4,"0")+" / 0210",182,445,8,ivory);
-  text(Math.round(n/210*100)+"%",779,445,9,signal,{align:"right"});
+  text("RENDERING   "+String(n).padStart(4,"0")+" / 0270",182,445,8,ivory);
+  text(Math.round(n/(duration*fps)*100)+"%",779,445,9,signal,{align:"right"});
 }
 function studioMonitor() {
   photo(2,1.24,54);

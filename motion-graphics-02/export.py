@@ -24,18 +24,18 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory(dir=folder) as
             page.wait_for_function('!play.disabled')
         finally:
             server.shutdown()
-    assert page.evaluate('[canvas.width, canvas.height, duration * fps]') == [1920, 1080, 210]
+    assert page.evaluate('[canvas.width, canvas.height, duration * fps]') == [1920, 1080, 270]
     output = Path(work) / 'never-static.mp4'
     command = [
         'ffmpeg', '-v', 'error', '-f', 'image2pipe', '-framerate', '25', '-vcodec', 'png',
         '-i', '-', '-i', str(folder / 'assets' / 'soundtrack.m4a'), '-map', '0:v', '-map', '1:a',
         '-c:v', 'libx264', '-threads', '4', '-preset', 'fast', '-crf', '13',
         '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709', '-colorspace', 'bt709',
-        '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'copy', '-t', '8.4',
+        '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'copy', '-t', '10.8',
         '-movflags', '+faststart', str(output)
     ]
     with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
-        for frame in range(210):
+        for frame in range(270):
             url = page.evaluate("""frame => {
                 drawReel(frame / fps);
                 return canvas.toDataURL('image/png');

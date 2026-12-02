@@ -45,18 +45,77 @@ function opening(n) {
     if(n>=43)text("CLEAR SPACE   u = 24",left,bottom+24,8,signal);
   }
 }
+const endingTitleWidth = 540, endingTitleHeight = 82;
+function endingExpansion(frame) {
+  return smooth(progress(frame, 215, 228));
+}
+
+function endingIdentity(frame) {
+  if (frame < 215) {
+    wordmark();
+    return;
+  }
+
+  const left = cx - endingTitleWidth / 2;
+  const top = cy - endingTitleHeight / 2;
+  let tip;
+  if (frame < 228) {
+    const erase = endingExpansion(frame);
+    tip = mix(cx + markWidth / 2, left, erase);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, top, tip - left, endingTitleHeight);
+    ctx.clip();
+    wordmark();
+    ctx.restore();
+  } else {
+    const reveal = smooth(progress(frame, 228, 243));
+    tip = left + endingTitleWidth * reveal;
+    ctx.save();
+    ctx.translate(left, top);
+    ctx.font = '700 82px "Space Grotesk"';
+    ctx.textAlign = "left";
+    const title = "AX Challenge";
+    const bounds = ctx.measureText(title);
+    const width = bounds.actualBoundingBoxLeft + bounds.actualBoundingBoxRight;
+    const height = bounds.actualBoundingBoxAscent + bounds.actualBoundingBoxDescent;
+    ctx.scale(endingTitleWidth / width, endingTitleHeight / height);
+    const fillWidth = width * reveal;
+    if (frame < 243) {
+      // Let the next part of the outline show just ahead of the drafting line.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(fillWidth, -1, Math.min(width - fillWidth, width * .15 * Math.min(1, reveal * 8)), height + 2);
+      ctx.clip();
+      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = ivory;
+      ctx.strokeText(title, bounds.actualBoundingBoxLeft, bounds.actualBoundingBoxAscent);
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.rect(0, 0, fillWidth, height);
+    ctx.clip();
+    ctx.fillStyle = ivory;
+    ctx.fillText(title, bounds.actualBoundingBoxLeft, bounds.actualBoundingBoxAscent);
+    ctx.restore();
+  }
+
+  const height = mix(markHeight, endingTitleHeight, endingExpansion(frame));
+  line(tip, cy - height / 2, tip, cy + height / 2, signal, 1.25);
+}
 function drawPlate(n) {
   const [name,draw,light]=plates[plateIndex(n)];
   if(light)gradient(900,450,760,"#deded7",ivory);
   else gradient(520,245,550,"#202020",carbon);
   draw(n);
-  wordmark(cx,cy,1,light?carbon:ivory,light?carbon:signal);
+  if (name === "end" && n >= 205) endingIdentity(n);
+  else wordmark(cx,cy,1,light?carbon:ivory,light?carbon:signal);
   if(name==="vectors") vectorNodes();
   if(name==="sign"||name==="studio")return ivory;
   return light?"#52524c":"#aaa9a2";
 }
 function drawReel(t) {
-  const n=Math.min(209,Math.max(0,Math.round(t*fps)));
+  const n=Math.min(duration * fps - 1,Math.max(0,Math.round(t*fps)));
   ctx.setTransform(canvas.width/960,0,0,canvas.height/540,0,0);
   let footerColor="#aaa9a2";
   if(n<50) opening(n);

@@ -8,7 +8,7 @@ header { display:flex; align-items:baseline; gap:20px; padding:19px var(--edge);
 .year { margin-left:auto; font:500 15px/1.2 ui-monospace,monospace; letter-spacing:-.05em; color:var(--lime) }
 .theater { margin:0; background:#08090b; position:relative }
 .picture { width:100%; height:clamp(310px,65svh,830px); position:relative; overflow:hidden; isolation:isolate; background:#080a0e }
-.picture > * { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 38% }
+.picture > * { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center }
 .picture #board { pointer-events:none }
 .live video { visibility:hidden }
 .controls { display:flex; gap:clamp(9px,1.6vw,27px); align-items:center; min-height:54px; padding:0 var(--edge); border-bottom:1px solid #363939; background:#151719 }

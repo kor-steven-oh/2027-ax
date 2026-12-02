@@ -40,13 +40,13 @@ function createBillboard(canvas) {
     // Perspective projection of extruded glyph outlines. The camera moves around their centre.
     const yaw=-.29+mx*.23, pitch=.075+my*.13;
     function project([u,v],z) {
-      const px=(u-80)*2.05, py=(v-32)*2.05;
+      const px=(u-80)*1.78, py=(v-32)*1.78;
       const rx=px*Math.cos(yaw)+z*Math.sin(yaw);
       const rz=z*Math.cos(yaw)-px*Math.sin(yaw);
       const ry=py*Math.cos(pitch)-rz*Math.sin(pitch);
       const depth=rz*Math.cos(pitch)+py*Math.sin(pitch);
       const zoom=620/(620-depth);
-      return [417+rx*zoom+mx*5,182+(ry-.085*rx)*zoom+my*3];
+      return [425+rx*zoom+mx*5,218+(ry-.085*rx)*zoom+my*3];
     }
     const rings=[a,counter,x];
     ctx.save(); ctx.filter='blur(7px)'; ctx.fillStyle='#02092d'; ctx.globalAlpha=.72;
@@ -68,8 +68,8 @@ function createBillboard(canvas) {
     ctx.beginPath(); for(const ring of rings) trace(ring.map(p=>project(p,6)));
     ctx.fillStyle=gradient(280,100,510,265,[[0,'#fffffa'],[.58,'#ebefff'],[1,'#c5d0ff']]); ctx.fill('evenodd');
     ctx.fillStyle='#f8fbff'; ctx.textAlign='center';
-    ctx.save(); ctx.transform(1,-.095,0,1,0,0); ctx.font='bold 24px Arial'; ctx.fillText('S.LSI',414,131); ctx.restore();
-    ctx.save(); ctx.transform(1,-.022,0,1,0,0); ctx.font='bold 22px Arial'; ctx.fillText('Challenge 2027',420,291); ctx.restore();
+    ctx.save(); ctx.transform(1,-.095,0,1,0,0); ctx.font='bold 24px Arial'; ctx.fillText('S.LSI',425,145); ctx.restore();
+    ctx.save(); ctx.transform(1,-.022,0,1,0,0); ctx.font='bold 22px Arial'; ctx.fillText('Challenge 2027',425,307); ctx.restore();
     // A fixed LED pitch sits on the facade, independently of the virtual camera.
     ctx.fillStyle='rgba(9,19,75,.075)';
     for(let row=10; row<321; row+=1.6) ctx.fillRect(100,row,600,.36);
