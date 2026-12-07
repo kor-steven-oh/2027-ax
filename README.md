@@ -54,6 +54,8 @@ S.LSI AX Challenge는 구성원이 현업의 난제에 도전하고 AI 해결안
 
 주황색 링과 입자로 이루어진 3D 코어가 사용자와 자비스의 목소리에 반응합니다. **Text console**에 `17 × 9`를 입력하면 자비스가 계산 결과를 영어로 읽습니다. 오른쪽 **Motion Preview**에서는 Idle, Thinking, Success, Alert, Listening 상태를 비교할 수 있습니다. [브라우저에서 자비스 열기](https://kor-steven-oh.github.io/2027-ax/motion-jarvis/)
 
+[![주황색 3D 코어와 오른쪽 상태 선택 버튼, 하단 음성 대화 및 텍스트 콘솔 버튼이 보이는 JARVIS 실행 화면](motion-jarvis/samples/interface-preview.png)](https://kor-steven-oh.github.io/2027-ax/motion-jarvis/)
+
 [코어 구성요소 비교 이미지](motion-jarvis/samples/core-elements.png) · [기존 음성과 새 음성 비교 듣기](https://kor-steven-oh.github.io/2027-ax/motion-jarvis/samples/voice-comparison.wav)
 
 각 폴더에는 해당 프로젝트의 소스, 미디어, 산출물이 함께 있다. <a href="https://kor-steven-oh.github.io/2027-ax/" target="_blank" rel="noopener noreferrer">GitHub Pages 홈</a>은 AX Challenge 랜딩 페이지로 연결된다.
