@@ -1,6 +1,6 @@
 # AX 프로젝트 작업공간
 
-S.LSI AX Challenge는 구성원이 현업의 난제에 도전하고 AI 해결안을 검증하는 프로그램입니다. 이 저장소에는 캠페인 랜딩 페이지와 모션 그래픽 세 편의 플레이어, 영상, 제작 기록을 모았습니다.
+S.LSI AX Challenge는 구성원이 현업의 난제에 도전하고 AI 해결안을 검증하는 프로그램입니다. 이 저장소에는 캠페인 랜딩 페이지, 모션 그래픽 세 편과 제작 기록, 음성에 반응하는 JARVIS 3D 인터페이스를 모았습니다.
 
 [프로젝트 목록에서 새 탭으로 열기](https://kor-steven-oh.github.io/2027-ax/projects.html)
 
@@ -10,6 +10,7 @@ S.LSI AX Challenge는 구성원이 현업의 난제에 도전하고 AI 해결안
 | 모션 그래픽 1 · SEBIN OH 쇼릴 | <a href="https://kor-steven-oh.github.io/2027-ax/motion-graphics/" target="_blank" rel="noopener noreferrer">플레이어 열기</a> | [35초 MP4](motion-graphics/showreel.mp4) | [제작 기록](motion-graphics/README.md) |
 | 모션 그래픽 2 · S.LSI AX Challenge | <a href="https://kor-steven-oh.github.io/2027-ax/motion-graphics-02/" target="_blank" rel="noopener noreferrer">플레이어 열기</a> | [10.8초 MP4](motion-graphics-02/never-static.mp4) | [제작 기록](motion-graphics-02/README.md) |
 | 모션 그래픽 3 · AX Identity in Reverse | <a href="https://kor-steven-oh.github.io/2027-ax/motion-graphics-03/" target="_blank" rel="noopener noreferrer">플레이어 열기</a> | [60fps MP4](motion-graphics-03/ax-identity.mp4) | [제작 기록](motion-graphics-03/README.md) |
+| J.A.R.V.I.S. Neural Interface · 음성 반응형 3D 코어 | <a href="https://kor-steven-oh.github.io/2027-ax/motion-jarvis/" target="_blank" rel="noopener noreferrer">자비스 열기</a> | — | [실행 방법과 소스 안내](motion-jarvis/README.md) |
 
 ## 모션 그래픽 1 · SEBIN OH 쇼릴
 
@@ -48,6 +49,12 @@ S.LSI AX Challenge는 구성원이 현업의 난제에 도전하고 AI 해결안
 - **7.23–7.97초 · 미션 화면** — 컬러와 반전의 교차가 멈춥니다. 마지막 44프레임은 스마트폰에 표시된 **AX Challenge · Mission Dashboard**를 보여주며 끝납니다.
 
 [![투명 카드 위의 AX, 금속 입체 AX, 스마트폰의 Mission Dashboard](motion-graphics-03/identity-preview.jpg)](https://kor-steven-oh.github.io/2027-ax/motion-graphics-03/ax-identity.mp4)
+
+## J.A.R.V.I.S. Neural Interface
+
+주황색 링과 입자로 이루어진 3D 코어가 사용자와 자비스의 목소리에 반응합니다. **Text console**에 `17 × 9`를 입력하면 자비스가 계산 결과를 영어로 읽습니다. 오른쪽 **Motion Preview**에서는 Idle, Thinking, Success, Alert, Listening 상태를 비교할 수 있습니다. [브라우저에서 자비스 열기](https://kor-steven-oh.github.io/2027-ax/motion-jarvis/)
+
+[코어 구성요소 비교 이미지](motion-jarvis/samples/core-elements.png) · [기존 음성과 새 음성 비교 듣기](https://kor-steven-oh.github.io/2027-ax/motion-jarvis/samples/voice-comparison.wav)
 
 각 폴더에는 해당 프로젝트의 소스, 미디어, 산출물이 함께 있다. <a href="https://kor-steven-oh.github.io/2027-ax/" target="_blank" rel="noopener noreferrer">GitHub Pages 홈</a>은 AX Challenge 랜딩 페이지로 연결된다.
 
