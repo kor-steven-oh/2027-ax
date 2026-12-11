@@ -14,12 +14,14 @@ dialog{color:var(--ink);background:#111213;border:1px solid #544234;padding:0;wi
  background-size:auto,38px 38px,38px 38px;
 }
 #coreMount{
- position:absolute;left:50%;top:47.5%;width:min(88vw,83svh);aspect-ratio:1;
+ position:absolute;left:50%;top:var(--core-y,47.5%);width:min(88vw,83svh);aspect-ratio:1;
  transform:translate(-50%,-50%) scale(var(--voice-scale,1));z-index:-1;
 }
 #coreMount canvas{display:block}
 @media(max-width:700px){#coreMount{width:min(106vw,68svh)}}
-@media(prefers-reduced-motion:reduce){#coreMount{transform:translate(-50%,-50%)}}
+.sizePicker{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;margin-top:12px;text-align:left}
+.sizePicker input{grid-column:1/-1;width:100%;min-width:0;margin:0;accent-color:var(--accent)}
+@media(max-width:700px){.sizePicker{width:130px;margin-left:auto}}
 .statePicker{border:0;padding:0;margin:22px 0 0 auto;width:max-content;pointer-events:auto}
 .statePicker legend{padding:0;margin:0 0 8px auto}
 .stateButtons{display:grid;gap:3px}
@@ -70,6 +72,9 @@ dialog{color:var(--ink);background:#111213;border:1px solid #544234;padding:0;wi
  <button type="button" data-mode="SUCCESS" aria-pressed="false">Success</button>
  <button type="button" data-mode="ALERT" aria-pressed="false">Alert</button>
  <button type="button" data-mode="LISTENING" aria-pressed="false">Listening</button>
+</div>
+<div class="sizePicker eyebrow"><label for="coreSize">CORE SIZE</label><output for="coreSize" id="sizeValue">100%</output>
+ <input type="range" id="coreSize" min="100" max="120" value="100" aria-valuetext="100%">
 </div></fieldset></aside>
 <div class="dock"><p class="caption" id="caption" role="status">At your service, sir. How may I help?</p><div class="controls">
 <button id="micBtn" class="voice" aria-pressed="false"><svg class="ic"><use href="#mic"/></svg><span id="voiceLabel">Start voice chat</span></button>
@@ -321,13 +326,39 @@ const waveBars=Array.from({length:24},()=>{const bar=document.createElement('i')
 function updateMeter(level,now){for(let i=0;i<waveBars.length;i++){const shape=.36+.64*Math.abs(Math.sin(i*.68+now*.004));waveBars[i].style.transform='scaleY('+(.12+.88*level*shape)+')'}}
 const dust=Array.from({length:130},()=>[rand(),rand(),rand()]);
 function spherePoint(lat,lon,r){return [r*Math.cos(lat)*Math.cos(lon),r*Math.sin(lat),r*Math.cos(lat)*Math.sin(lon)]}
+let sizeProgress=0,webglScale=1,canvasScale=1,coreY=0;
+function fitCore(){
+ const stage=$('workspace'),mount=$('coreMount');
+ const w=stage.clientWidth,h=stage.clientHeight,visibleHeight=Math.min(h,innerHeight);
+ const diameter=.94*Math.min(w,visibleHeight);
+ coreY=h*.475+(visibleHeight*.5-h*.475)*sizeProgress;
+ mount.style.setProperty('--core-y',coreY+'px');
+ const baseRadius=Math.min(w*.344,h*.296);
+ canvasScale=1+Math.max(0,diameter/(2*baseRadius)-1)*sizeProgress;
+ if(mount.clientWidth){
+  // The projected idle shell occupies about 78% of its square WebGL canvas.
+  webglScale=1+Math.max(0,diameter/(mount.clientWidth*.78)-1)*sizeProgress;
+  mount.style.setProperty('--render-size',webglScale*100+'%');
+ }
+}
+$('coreSize').oninput=event=>{
+ const input=event.target;
+ sizeProgress=(input.valueAsNumber-Number(input.min))/(Number(input.max)-Number(input.min));
+ fitCore();
+ $('sizeValue').value=input.value+'%';
+ input.setAttribute('aria-valuetext',input.value+'%');
+};
+function coreDetail(scale){
+ const size=Math.round(scale*1000)/1000;
+ return Math.min(4,Math.max(0,size**2.5-1));
+}
 let flowTime=.8;
 let fallbackPulse=0,spinOffset=0,tiltOffset=0,drag=null;
 canvas.addEventListener('pointerdown',event=>{
  if(canvas.hidden||reduced.matches)return;
  const bounds=canvas.getBoundingClientRect();
- const x=event.clientX-bounds.left-bounds.width*.5,y=event.clientY-bounds.top-bounds.height*.475;
- if(Math.hypot(x,y)>Math.min(bounds.width*.344,bounds.height*.296)*1.12)return;
+ const x=event.clientX-bounds.left-bounds.width*.5,y=event.clientY-bounds.top-coreY;
+ if(Math.hypot(x,y)>fallbackRadius(bounds.width,bounds.height)*1.12)return;
  drag={id:event.pointerId,x:event.clientX,y:event.clientY};
  canvas.setPointerCapture(event.pointerId);fallbackPulse=1;
 });
@@ -347,17 +378,25 @@ const orbits=[
  {radius:.49,tilt:.60,axis:-.13,width:.039,span:6.11,speed:-.44,start:3.21},
  {radius:.42,tilt:1.17,axis:.83,width:.012,span:5.48,speed:.37,start:2.80}
 ];
-const particles=Array.from({length:1430},()=>({
+const baseOrbitCount=orbits.length;
+orbits.push(
+ {radius:.57,tilt:1.1,axis:-.68,width:.024,span:5.58,speed:-.24,start:.91},
+ {radius:.78,tilt:.74,axis:1.16,width:.032,span:5.28,speed:.22,start:2.72},
+ {radius:.37,tilt:.69,axis:-.92,width:.021,span:5.87,speed:.31,start:1.90},
+ {radius:.94,tilt:1.02,axis:.24,width:.025,span:5.46,speed:-.18,start:3.42}
+);
+const baseParticleCount=1430;
+const particles=Array.from({length:baseParticleCount*5},()=>({
  point:spherePoint(Math.asin(rand()*2-1),rand()*tau,rand()<.52?.89+.11*rand():Math.cbrt(rand())*.95),
  size:.0028+.015*Math.pow(rand(),2.8),gain:.25+.75*rand(),phase:rand()*tau
 }));
 // Each spoke ends on a particle and continues to its closest neighbour.
 const branchCount=140;
 const particleLinks=Array.from({length:branchCount},(_,branch)=>{
- const anchor=Math.floor((branch+.5)*particles.length/branchCount);
+ const anchor=Math.floor((branch+.5)*baseParticleCount/branchCount);
  const [x,y,z]=particles[anchor].point;
  let nearest=anchor,best=Infinity;
- for(let i=0;i<particles.length;i++){
+ for(let i=0;i<baseParticleCount;i++){
   if(i===anchor)continue;
   const [px,py,pz]=particles[i].point;
   const distance=(px-x)**2+(py-y)**2+(pz-z)**2;
@@ -373,9 +412,11 @@ function particleSprite(){
  pen.fillStyle=light;pen.fillRect(0,0,48,48);return sprite;
 }
 const mote=particleSprite();
-function drawParticles(cx,cy,r,time,level,motion){
+function drawParticles(cx,cy,r,time,level,motion,detail){
+ const count=Math.round(baseParticleCount*(1+detail));
  const angle=time*.105,co=Math.cos(angle),si=Math.sin(angle);
- for(const p of particles){
+ for(let i=0;i<count;i++){
+  const p=particles[i];
   const [x,y,z]=p.point,depth=(z*co+x*si+1)*.5;
   const drift=1+.011*Math.sin(time*.8+p.phase)+motion*(.025+.12*p.gain);
   const sx=cx+(x*co-z*si)*r*drift,sy=cy+y*r*drift;
@@ -387,7 +428,8 @@ function drawParticles(cx,cy,r,time,level,motion){
   ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(anchor.screenX,anchor.screenY);
   ctx.lineTo(near.screenX,near.screenY);ctx.stroke();
  }
- for(const p of particles){
+ for(let i=0;i<count;i++){
+  const p=particles[i];
   const {screenX:sx,screenY:sy,depth}=p;
   const radius=Math.max(.75,p.size*r)*(.83+.34*depth+level*.42);
   ctx.globalAlpha=Math.min(1,(.18+.86*depth)*(.47+.53*p.gain)*(.87+.13*Math.sin(time*1.24+p.phase))+level*.11);
@@ -397,12 +439,14 @@ function drawParticles(cx,cy,r,time,level,motion){
  ctx.globalAlpha=1;
 }
 // Project two edges of a physical band. Its visible width changes as its face turns away.
-function orbitalFaces(cx,cy,r,time,motion){
+function orbitalFaces(cx,cy,r,time,motion,detail){
  const faces=[];
  const seconds=performance.now()/1000,beat=Math.floor(seconds/3.4),age=seconds%3.4-.7;
  const pulse=mode()==='STANDBY'&&!reduced.matches&&age>0&&age<.85?Math.sin(Math.PI*age/.85)**2:0;
  const centre=.12+.76*((beat*.618034+.31)%1);
  for(const [index,o] of orbits.entries()){
+  const opacity=index<baseOrbitCount?1:Math.min(1,Math.max(0,detail*2-(index-baseOrbitCount)));
+  if(!opacity)continue;
   const tilt=o.tilt+.105*Math.sin(time*.49+index),axis=o.axis+.16*Math.sin(time*.36+index*.8);
   const ca=Math.cos(axis),sa=Math.sin(axis),ct=Math.cos(tilt),st=Math.sin(tilt);
   const steps=Math.ceil(o.span*24),start=o.start+time*o.speed;
@@ -421,9 +465,9 @@ function orbitalFaces(cx,cy,r,time,motion){
   let a=edge(0);
   for(let j=1;j<=steps;j++){
    const u=j/steps,b=edge(u),z=(a.z+b.z)*.5;
-   const localPulse=index===beat%orbits.length?pulse*Math.max(0,1-Math.abs(u-centre)/.05):0;
+   const localPulse=index===beat%baseOrbitCount?pulse*Math.max(0,1-Math.abs(u-centre)/.05):0;
    const glint=localPulse+Math.pow(.5+.5*Math.cos(u*o.span*2.0-time*.88+index),5);
-   const alpha=(.24+.38*(.5+z*.5)+glint*.28+localPulse*.45)*(index===0?.64:1);
+   const alpha=(.24+.38*(.5+z*.5)+glint*.28+localPulse*.45)*(index===0?.64:1)*opacity;
    faces.push({a,b,z,alpha,glint,mark:j%5===0});a=b;
   }
  }
@@ -465,19 +509,25 @@ function drawNucleus(cx,cy,r,time,level){
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');let energy=1,orbTarget=1,previous=0,raf=0,inView=true;
 function glow(x,y,r,stops){const g=ctx.createRadialGradient(x,y,0,x,y,r);stops.forEach(([p,c])=>g.addColorStop(p,c));ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
+let displayScale=1,fallbackShell=1;
+const shellByMode={LISTENING:1.04,SPEAKING:1.08,PROCESSING:1.06,CONNECTING:1.06,SUCCESS:1.12,ALERT:1.04};
+function fallbackRadius(w,h){
+ return Math.min(w*.344,h*.296)*displayScale*fallbackShell;
+}
 function render(){
  if(canvas.hidden||!ctx||!inView||$('workspace').hidden)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
  const d=Math.min(devicePixelRatio||1,1.7),cw=Math.round(w*d),ch=Math.round(h*d);if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}ctx.setTransform(d,0,0,d,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='#08090a';ctx.fillRect(0,0,w,h);
  const level=Math.min(1,voiceLevel+fallbackPulse*.8);const motion=reduced.matches?0:level;
- const cx=w*.5,cy=h*.475,r=Math.min(w*.344,h*.296)*(1+motion*.046);
+ const cx=w*.5,cy=coreY,r=fallbackRadius(w,h)*(1+motion*.046);
+ const detail=coreDetail(displayScale*fallbackShell*(1+motion*.046));
  glow(cx,cy,r*1.72,[[0,'#241712'],[.54,'#141110'],[1,'#08090a']]);
  ctx.strokeStyle='rgba(163,142,110,.032)';ctx.lineWidth=.7;ctx.beginPath();for(let x=cx%34;x<w;x+=34){ctx.moveTo(x,0);ctx.lineTo(x,h)}for(let y=cy%34;y<h;y+=34){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.stroke();
  for(const [x,y,a]of dust){ctx.fillStyle='rgba(245,191,127,'+(.12+a*.46)+')';ctx.fillRect(x*w,y*h,a>.94?2:1,a>.94?2:1)}
  ctx.globalCompositeOperation='lighter';
  const t=flowTime+spinOffset;
- const faces=orbitalFaces(cx,cy,r,t,motion);
+ const faces=orbitalFaces(cx,cy,r,t,motion,detail);
  for(const f of faces)if(f.z<0)paintBand(f);
- drawParticles(cx,cy,r,t,level,motion);
+ drawParticles(cx,cy,r,t,level,motion,detail);
  drawNucleus(cx,cy,r,t,level);
  for(const f of faces)if(f.z>=0)paintBand(f);
  ctx.globalCompositeOperation='source-over';for(let i=0;i<3;i++){const x=(i===0?.15:i===1?.84:.76)*w,y=(i===0?.27:i===1?.7:.19)*h;ctx.strokeStyle='rgba(218,184,144,.44)';ctx.beginPath();ctx.moveTo(x-3,y);ctx.lineTo(x+3,y);ctx.moveTo(x,y-3);ctx.lineTo(x,y+3);ctx.stroke()}
@@ -485,15 +535,21 @@ function render(){
 function drawOnce(){render()}
 function frame(ts){raf=0;if(document.hidden||!inView)return;if(ts-previous>=(reduced.matches?110:32)){const level=sampleLevel(ts);
  updateMeter(level,ts);
- if(!canvas.hidden){energy+=(orbTarget-energy)*.045;fallbackPulse*=.89}
- if(!reduced.matches&&!$('coreMount').hidden)$('coreMount').style.setProperty('--voice-scale',String(1+level*.095));
- window.updateJarvisCore?.(mode(),level);
+ const state=mode();
+ const voiceScale=1+(reduced.matches?0:level*.095);
+ displayScale=(canvas.hidden?webglScale:canvasScale)*voiceScale;
+ if(!canvas.hidden){
+  energy+=(orbTarget-energy)*.045;fallbackPulse*=.89;
+  const target=shellByMode[state]||1;
+  fallbackShell+=(target-fallbackShell)*(reduced.matches?1:.08);
+ }else $('coreMount').style.setProperty('--voice-scale',String(voiceScale));
+ window.updateJarvisCore?.(state,level,displayScale);
  if(!reduced.matches){
  const dt=Math.min(ts-previous,80)*.001;
  flowTime+=dt*(.93*energy+voiceLevel*.7);
  }previous=ts;render()}raf=requestAnimationFrame(frame)}
-function restart(){if(raf)cancelAnimationFrame(raf);raf=0;drawOnce();if(!document.hidden&&inView)raf=requestAnimationFrame(frame)}
-new ResizeObserver(restart).observe($('workspace'));new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;restart()}).observe($('workspace'));document.addEventListener('visibilitychange',restart);reduced.addEventListener('change',restart);
+function restart(){fitCore();if(raf)cancelAnimationFrame(raf);raf=0;drawOnce();if(!document.hidden&&inView)raf=requestAnimationFrame(frame)}
+new ResizeObserver(restart).observe($('workspace'));window.addEventListener('resize',restart);new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;restart()}).observe($('workspace'));document.addEventListener('visibilitychange',restart);reduced.addEventListener('change',restart);
 if(!ctx){$('workspace').style.background='radial-gradient(circle,#ffdb8e 0%,#f68628 6%,#582517 23%,#11100e 43%)'}restart();
 </script>
 <script src="./assets/jarvis-orb.js"></script>

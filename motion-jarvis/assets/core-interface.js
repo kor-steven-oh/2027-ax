@@ -24,16 +24,22 @@
   };
   const states = { STANDBY: 'idle', CONNECTING: 'thinking', PROCESSING: 'thinking',
     SUCCESS: 'success', ALERT: 'alert', LISTENING: listening, SPEAKING: speaking, FOCUS: focus };
-  let previousMode, previousLevel;
+  const orbStyle = {
+    width: 'var(--render-size,100%)', height: 'var(--render-size,100%)',
+    position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)'
+  };
+  let previousMode, previousLevel, previousScale;
 
-  function update(mode, level) {
+  function update(mode, level, scale = 1) {
     const voiced = mode === 'LISTENING' || mode === 'SPEAKING';
     const step = voiced ? Math.round(level * 18) : 0;
-    if (previousMode === mode && previousLevel === step) return;
+    scale = Math.round(scale * 1000) / 1000;
+    if (previousMode === mode && previousLevel === step && previousScale === scale) return;
     previousMode = mode;
     previousLevel = step;
+    previousScale = scale;
     root.render(jsxRuntime.jsx(JarvisOrb, {
-      size: 'hero', state: states[mode], palette: amber, quality: 'auto',
+      size: 'hero', style: orbStyle, displayScale: scale, state: states[mode], palette: amber, quality: 'auto',
       intensity: voiced ? .83 + step / 18 * 1.45 : undefined,
       interactive: true, draggableSpin: true, breathing: true, breathingIntensity: .72,
       ariaLabel: 'Amber JARVIS core. Click to send a pulse of light or drag to rotate.'
@@ -48,6 +54,7 @@
     fallback.hidden = animated;
     mount.hidden = !animated;
     mount.dataset.renderer = animated ? 'webgl' : 'fallback';
+    fitCore();
   };
   mount.hidden = false;
   new MutationObserver(syncRenderer).observe(mount, {childList:true, subtree:true});
