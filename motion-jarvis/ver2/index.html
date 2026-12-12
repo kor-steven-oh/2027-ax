@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070809">
+<title>J.A.R.V.I.S. | Neural Interface · Ver. 2</title>
+<link rel="stylesheet" href="interface.css">
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 5 5-5 5m8 1h7"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm12 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13 0 5 6m0-6-5 6"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4m-4 0h8"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="m4 4 17 8-17 8 3-8-3-8Zm3 8h14"/></symbol>
+<symbol id="core" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5M5 5l3 3m8 8 3 3m0-14-3 3m-8 8-3 3"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20c0-8 14-8 14 0"/></symbol>
+<symbol id="pulse" viewBox="0 0 24 24"><path d="M1 12h5l3-8 5 16 3-8h6"/></symbol>
+<symbol id="focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.1"/><path d="M12 1v4m11 7h-4m-7 11v-4M1 12h4"/></symbol>
+<symbol id="idle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M12 3a9 9 0 0 1 8 13M4 8a9 9 0 0 0 8 13M18 19l-1 .5M6 5l1-.5"/></symbol>
+<symbol id="thinking" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-45 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(45 12 12)"/></symbol>
+<symbol id="success" viewBox="0 0 24 24"><path d="m7.5 12 3 3 6-6"/><circle cx="12" cy="12" r="9"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 1.8 20h20.4ZM12 9v4.5m0 3v.2"/></symbol>
+<symbol id="listening" viewBox="0 0 24 24"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10m4.5-7v4"/></symbol>
+<symbol id="speaking" viewBox="0 0 24 24"><path d="M9 6a9 9 0 0 0 0 12M15 6a9 9 0 0 1 0 12M6 3a12 12 0 0 0 0 18M18 3a12 12 0 0 1 0 18"/><circle cx="12" cy="12" r="2.5"/></symbol>
+</defs></svg>
+<main id="workspace">
+ <header class="hud">
+  <div class="brand">
+   <svg class="brandMark" aria-hidden="true" viewBox="0 0 42 46" fill="none" stroke="currentColor" stroke-width="1.7">
+    <path d="M21 2 39 12.5v21L21 44 3 33.5v-21zM3 12.5l6 3.6m24 0 6-3.6M21 37v7"/>
+    <path d="M21 9 33 16v14l-12 7-12-7V16z" opacity=".65"/>
+    <path fill="currentColor" stroke="none" d="m21 14 8 4.8L21 33l-8-14.2z"/>
+   </svg>
+   <div><h1>J.A.R.V.I.S.</h1><small>Neural interface</small></div>
+  </div>
+  <span class="status"><i></i>System online</span>
+  <button id="sound" class="tool" aria-label="Mute voice output" aria-pressed="true"></button>
+  <button id="expandBtn" class="tool" aria-label="Enter full screen" title="Enter full screen"><svg class="ic"><use href="#expand"/></svg></button>
+ </header>
+ <div class="instrument">
+  <div class="field">
+   <div class="lens">
+    <svg class="dial" aria-hidden="true" viewBox="-330 -330 660 660" fill="none" stroke="currentColor">
+     <circle r="295" opacity=".22" stroke-dasharray="217 14" transform="rotate(1.4)"/>
+     <circle r="301" stroke-width="5" stroke-dasharray=".65 7.23" opacity=".44"/>
+     <circle r="302" stroke-width="9" stroke-dasharray="1 38.53" opacity=".6"/>
+     <circle r="311" stroke-dasharray="78 410.52" transform="rotate(37.8)" opacity=".7"/>
+     <g id="axis"><path d="M-13-308v8m26-8v8M0-317v16"/><path d="M-4-295h8l-4 6z" stroke="none" fill="currentColor"/></g>
+     <use href="#axis" transform="rotate(90)"/><use href="#axis" transform="rotate(180)"/><use href="#axis" transform="rotate(270)"/>
+    </svg>
+    <canvas id="orb" tabindex="0" role="button" aria-label="Pulse the core. Drag or use arrow keys to rotate."></canvas>
+   </div>
+  </div>
+  <aside class="telemetry">
+   <div class="readout">
+    <div class="label"><svg class="ic"><use href="#focus"/></svg>Core state</div>
+    <div id="state">Standby</div>
+   </div>
+   <div class="signal">
+    <div class="label"><svg class="ic"><use href="#pulse"/></svg>Voice signal</div>
+    <canvas id="wave" aria-hidden="true"></canvas>
+   </div>
+  </aside>
+  <aside class="preview">
+   <div class="previewTitle"><span class="label" id="previewLabel">Motion preview</span>
+    <button id="live" hidden title="Resume automatic motion">Reset</button>
+   </div>
+   <div id="stateButtons" role="group" aria-labelledby="previewLabel">
+    <button data-mode="STANDBY" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#idle"/></svg>Idle</button>
+    <button data-mode="PROCESSING" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#thinking"/></svg>Thinking</button>
+    <button data-mode="SUCCESS" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#success"/></svg>Success</button>
+    <button data-mode="ALERT" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#alert"/></svg>Alert</button>
+    <button data-mode="LISTENING" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#listening"/></svg>Listening</button>
+    <button data-mode="SPEAKING" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#speaking"/></svg>Speaking</button>
+   </div>
+   <div class="sizePicker">
+    <label for="coreSize" class="label">Core size</label><output for="coreSize" id="sizeValue">100%</output>
+    <input type="range" id="coreSize" min="100" max="120" value="100" aria-valuetext="100%">
+   </div>
+  </aside>
+ </div>
+ <div class="dock">
+  <p id="caption" role="status">At your service, sir. How may I help?</p>
+  <div class="controls">
+   <button id="micBtn" class="voice" aria-pressed="false"><svg class="ic"><use href="#mic"/></svg><span id="voiceLabel">Start voice chat</span></button>
+   <button id="textBtn"><svg class="ic"><use href="#terminal"/></svg>Text console</button>
+  </div>
+ </div>
+ <footer><span class="maker">Stark Industries</span><span class="version">Ver. 2</span><span id="date"></span><time id="clock"></time></footer>
+</main>
+<dialog id="console" aria-label="JARVIS text console"><div class="dialoghead"><div class="tabs"><button id="homeTab" aria-current="page">Chat</button><button id="logTab">Activity log</button></div><button class="tool" id="closeConsole" aria-label="Close console">✕</button></div>
+<div class="dialogbody"><section id="chat"><div class="messages" id="messages" role="log" aria-label="Conversation with JARVIS"></div><div class="quick"><button data-command="System diagnostics">System diagnostics</button><button id="focusTile"><span id="focusLabel">Focus timer</span><span id="focusInfo" hidden></span></button><button data-command="Session briefing">Session briefing</button><button data-command="Show commands">Show commands</button></div><form id="form" class="entry"><input id="input" maxlength="400" autocomplete="off" aria-label="Command" placeholder="Enter a command…"><button aria-label="Send command"><svg class="ic"><use href="#send"/></svg></button></form></section>
+<section id="activity" hidden><p id="eventCount" class="count"></p><ol id="events" class="events"></ol></section></div></dialog>
+<script src="../assets/jarvis-voice.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), icon=id=>'<svg aria-hidden="true" class="ic"><use href="#'+id+'"/></svg>';
+const timeFmt=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}), shortTime=()=>timeFmt.format(new Date()).slice(0,5);
+let started=Date.now(),focusEnd=0,soundOn=!!(window.AudioContext||window.speechSynthesis),commandCount=0,lastCommand='',diagnostics=0,processing=false,listening=false,speaking=false;
+const records=[],queue=[];
+const SpeechAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
+let session=null,voiceLevel=0,outputBeat=0,beatTime=0,speechStart=0,speechEpoch=0;
+let outputContext,outputSource,outputAnalyser,outputSamples,preparingVoice=false;
+function unlockOutput(){
+ if(!soundOn||!window.AudioContext)return;
+ try{
+  outputContext??=new AudioContext();
+  if(outputContext.state==='suspended')outputContext.resume().catch(()=>{});
+ }catch{}
+}
+document.addEventListener('click',unlockOutput);
+document.addEventListener('submit',unlockOutput);
+const caption=text=>{$('caption').textContent=text};
+let previewButton=null;
+const stateButtons=$('stateButtons').querySelectorAll('button');
+for(const button of stateButtons){
+ button.onclick=()=>{
+  const selected=previewButton===button;
+  previewButton?.setAttribute('aria-pressed','false');
+  previewButton=selected?null:button;
+  if(previewButton)button.setAttribute('aria-pressed','true');
+  updateState();
+ };
+}
+$('live').onclick=()=>{
+ previewButton?.click();
+ document.querySelector('.current')?.focus();
+};
+function mode(){
+ if(previewButton)return previewButton.dataset.mode;
+ return listening?'LISTENING':speaking?'SPEAKING':(processing||preparingVoice)?'PROCESSING':session?'CONNECTING':focusEnd?'FOCUS':'STANDBY';
+}
+function updateState(){
+ const state=mode();
+ $('state').textContent=previewButton?previewButton.textContent.trim():preparingVoice?'Voice loading':state.toLowerCase();
+ $('live').hidden=!previewButton;
+ $('workspace').dataset.mode=state;
+ for(const button of stateButtons)button.classList.toggle('current',state===button.dataset.mode);
+ $('voiceLabel').textContent=session?'End voice chat':'Start voice chat';
+ $('micBtn').setAttribute('aria-pressed',String(!!session));
+ $('micBtn').classList.toggle('active',!!session);
+}
+function cancelOutput(){
+ speechEpoch++;speaking=false;preparingVoice=false;outputBeat=0;
+ if(outputSource){outputSource.onended=null;outputSource.stop();outputSource.disconnect();outputSource=null}
+ window.speechSynthesis?.cancel();
+}
+function finishVoice(note){
+ const old=session;session=null;listening=false;voiceLevel=0;
+ if(old){
+  const rec=old.rec;old.rec=null;
+  try{rec?.abort()}catch{}
+  old.stream?.getTracks().forEach(track=>track.stop());
+  old.source?.disconnect();old.analyser?.disconnect();
+  if(old.context&&old.context.state!=='closed')old.context.close().catch(()=>{});
+ }
+ if(note)caption(note);updateState();
+}
+function listen(s){
+ if(session!==s||s.rec||speaking||preparingVoice||processing||document.hidden)return;
+ if(!SpeechAPI){listening=true;caption('The core is responding to your voice. Use the text console to send commands in this browser.');updateState();return}
+ const rec=new SpeechAPI();s.rec=rec;let command='';
+ rec.lang='en-GB';rec.continuous=false;rec.interimResults=true;
+ rec.onstart=()=>{if(session!==s||s.rec!==rec)return;listening=true;caption('Listening, sir.');updateState()};
+ rec.onresult=event=>{
+  if(session!==s||s.rec!==rec)return;
+  let interim='';
+  for(let i=event.resultIndex;i<event.results.length;i++){const part=event.results[i][0].transcript;if(event.results[i].isFinal)command+=part+' ';else interim+=part}
+  caption((command+interim).trim()||'Listening, sir.');
+  if(command.trim())try{rec.stop()}catch{}
+ };
+ rec.onerror=event=>{
+  if(session!==s||s.rec!==rec)return;
+  const reason=event.error==='not-allowed'?'Allow speech recognition in your browser, or use the text console.':event.error==='no-speech'?'No speech detected. Start voice chat to try again.':'Speech recognition is unavailable. Use the text console.';
+  finishVoice(reason);
+ };
+ rec.onend=()=>{if(session!==s||s.rec!==rec)return;s.rec=null;listening=false;if(command.trim())dispatch(command,s);else finishVoice('Voice chat ended.');updateState()};
+ try{rec.start()}catch{finishVoice('Speech recognition could not start. Use the text console.')}
+}
+async function beginVoice(){
+ if(previewButton)previewButton.click();
+ if(session){cancelOutput();finishVoice('Voice chat ended.');return}
+ cancelOutput();
+ if(!navigator.mediaDevices?.getUserMedia){caption('Microphone access is unavailable. Use the text console.');return}
+ const s={};session=s;updateState();caption('Connecting to the microphone…');
+ try{
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;
+  if(!AudioEngine)throw Error('audio-unavailable');
+  s.context=new AudioEngine();const resumed=s.context.resume().catch(()=>{});
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+  if(session!==s){stream.getTracks().forEach(track=>track.stop());return}
+  s.stream=stream;await resumed;if(session!==s)return;
+  s.source=s.context.createMediaStreamSource(stream);s.analyser=s.context.createAnalyser();s.analyser.fftSize=1024;
+  s.samples=new Float32Array(s.analyser.fftSize);s.source.connect(s.analyser);
+  stream.getAudioTracks().forEach(track=>track.addEventListener('ended',()=>{if(session===s)finishVoice('Microphone disconnected.')},{once:true}));
+  if(!processing)listen(s);
+ }catch(error){
+  if(session!==s)return;
+  finishVoice(error.name==='NotAllowedError'?'Allow microphone access in your browser, or use the text console.':'Could not connect to the microphone. Check your input device or use the text console.');
+ }
+}
+function sampleLevel(now,dt){
+ let target=0;
+ if((listening&&session?.analyser)||(speaking&&outputSource)){
+  const analyser=outputSource?outputAnalyser:session.analyser;
+  const samples=outputSource?outputSamples:session.samples;
+  analyser.getFloatTimeDomainData(samples);let sum=0;
+  for(const v of samples)sum+=v*v;
+  target=Math.min(1,Math.pow(Math.max(0,Math.sqrt(sum/samples.length)-.005)*7,.76));
+ }else if(speaking){
+  const age=now-speechStart;
+  // Native TTS exposes utterance timing, not PCM. Accents follow boundary events when provided.
+  const cadence=(.5+.5*Math.sin(age*.019))*(.65+.35*Math.sin(age*.0071));
+  target=Math.min(1,.12+cadence*.49+outputBeat*Math.exp(-(now-beatTime)/145));
+ }
+ voiceLevel+=(target-voiceLevel)*(1-Math.exp(-dt*(target>voiceLevel?25:7)));
+ return voiceLevel;
+}
+function resumeListening(){if(session?.analyser&&!speaking&&!processing&&!session.rec)listen(session)}
+async function speak(text){
+ if(!soundOn||listening||document.hidden)return;
+ cancelOutput();
+ const epoch=speechEpoch;
+ function finish(){
+  if(epoch!==speechEpoch)return;
+  outputSource?.disconnect();outputSource=null;
+  speaking=false;preparingVoice=false;outputBeat=0;updateState();resumeListening();
+ }
+ preparingVoice=true;updateState();
+ try{
+  if(outputContext?.state!=='running')throw Error('Audio output unavailable');
+  const {samples,rate}=await synthesizeJarvisVoice(text);
+  if(epoch!==speechEpoch)return;
+  const buffer=outputContext.createBuffer(1,samples.length,rate);
+  buffer.copyToChannel(samples,0);
+  if(!outputAnalyser){
+   outputAnalyser=outputContext.createAnalyser();outputAnalyser.fftSize=1024;
+   outputSamples=new Float32Array(outputAnalyser.fftSize);
+   outputAnalyser.connect(outputContext.destination);
+  }
+  outputSource=outputContext.createBufferSource();
+  outputSource.buffer=buffer;outputSource.connect(outputAnalyser);
+  outputSource.onended=finish;outputSource.start();
+  preparingVoice=false;speaking=true;updateState();
+ }catch{
+  if(epoch!==speechEpoch)return;
+  preparingVoice=false;
+  if(!window.speechSynthesis){finish();return}
+  const u=new SpeechSynthesisUtterance(text);
+  const voices=speechSynthesis.getVoices().filter(v=>/^en[-_]GB$/i.test(v.lang));
+  u.voice=voices.find(v=>/Daniel|George|Ryan/i.test(v.name))||voices[0]||null;
+  u.lang='en-GB';u.rate=.98;
+  speaking=true;speechStart=performance.now();updateState();
+  u.onboundary=()=>{if(epoch===speechEpoch){outputBeat=.64;beatTime=performance.now()}};
+  u.onend=u.onerror=finish;
+  try{speechSynthesis.speak(u)}catch{finish()}
+ }
+}
+function setSound(){
+ $('sound').innerHTML=icon(soundOn?'audio':'muted');$('sound').setAttribute('aria-pressed',String(soundOn));
+ $('sound').title=$('sound').ariaLabel=soundOn?'Mute voice output':'Unmute voice output';
+}
+$('sound').onclick=()=>{if(!window.AudioContext&&!window.speechSynthesis){caption('This browser does not support voice output.');return}soundOn=!soundOn;setSound();if(!soundOn){cancelOutput();updateState();resumeListening()}log(soundOn?'Voice output enabled':'Voice output muted')};
+$('micBtn').onclick=beginVoice;
+function stopAudio(){cancelOutput();if(session)finishVoice('Voice chat ended.');else updateState()}
+window.addEventListener('pagehide',stopAudio);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio()});
+function log(text){records.push({text,time:shortTime()});const li=document.createElement('li'),t=document.createElement('time');t.textContent=shortTime();li.append(t,document.createTextNode(text));$('events').prepend(li);$('eventCount').textContent=records.length+(records.length===1?' EVENT':' EVENTS');}
+function message(text,user=false,welcome=false){if(!welcome)caption(text);const item=document.createElement('div');item.className='msg '+(user?'user ':'')+(welcome?'welcome':'');const sender=document.createElement('div');sender.className='sender';sender.innerHTML='<span class="avatar">'+icon(user?'user':'core')+'</span>'+(user?'OPERATOR':'J.A.R.V.I.S.');const t=document.createElement('time');t.textContent=shortTime();sender.append(t);item.append(sender);text.split('\n').forEach(line=>{const p=document.createElement('p');p.textContent=line;item.append(p)});$('messages').append(item);$('messages').scrollTop=$('messages').scrollHeight;}
+function tick(){const now=new Date();$('clock').textContent=timeFmt.format(now);$('date').textContent=new Intl.DateTimeFormat('en-GB',{year:'numeric',month:'short',day:'2-digit'}).format(now).toUpperCase();if(focusEnd){let s=Math.ceil((focusEnd-Date.now())/1000);if(s<=0){focusEnd=0;const text='Your focus session is complete, sir. Time for a short break.';message(text);log('Focus timer finished');speak(text);updateState()}else{$('focusLabel').textContent='Focus · '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('focusInfo').textContent='Stop the timer';return}}$('focusLabel').textContent='Focus timer';$('focusInfo').textContent='Start a 25-minute focus timer';}
+function response(display,speech=display){return {display,speech}}
+function reply(q){
+ const s=q.trim().toLowerCase();
+ if(/진단|diagnos|상태|시스템 점검/.test(s)){
+  diagnostics++;
+  const webgl=$('orb').dataset.renderer==='webgl';
+  const core=webgl?'The 3D core is online.':'The backup display is active.';
+  return response(`Diagnostics complete, sir. ${core} Command console online. Voice input ${SpeechAPI?'available':'unavailable'}. Display resolution: ${innerWidth} by ${innerHeight}.`);
+ }
+ if(/집중|타이머|focus|timer/.test(s)){
+  if(/종료|중지|취소|\b(?:stop|end|cancel)\b|해제/.test(s)){
+   if(!focusEnd)return response('No focus timer is running, sir.');
+   focusEnd=0;tick();
+   return response('Focus timer cancelled, sir.');
+  }
+  if(focusEnd){
+   const mins=Math.ceil((focusEnd-Date.now())/60000);
+   return response(`About ${mins} ${mins===1?'minute remains':'minutes remain'}, sir.`);
+  }
+  const match=s.match(/(-?\d+)\s*-?\s*(?:분|min)/),mins=match?Number(match[1]):25;
+  if(mins<1||mins>180)return response('Please choose between one and one hundred and eighty minutes, sir.');
+  focusEnd=Date.now()+mins*60000;tick();
+  return response(`Starting a ${mins}-minute focus session, sir. I shall let you know when time is up.`);
+ }
+ if(/브리핑|요약|brief|summary/.test(s)){
+  const mins=Math.floor((Date.now()-started)/60000);
+  const summary=`Session briefing, sir. Minutes elapsed: ${mins}. Commands processed: ${commandCount}. Diagnostic checks: ${diagnostics}.`;
+  return response(summary+(lastCommand?' Last command: “'+lastCommand+'”.':''),summary);
+ }
+ if(/몇 시|몇시|시간|시각|time|날짜|며칠|date/.test(s)){
+  const now=new Date(),options={dateStyle:'full',timeStyle:'short'};
+  return response('Local date and time, sir. '+now.toLocaleString('en-GB',{...options,hour12:true}));
+ }
+ const calc=s.match(/^(?:(?:calculate|계산(?:해줘)?)\s*)?(-?\d+(?:\.\d+)?)\s*([+＋\-*/×÷x])\s*(-?\d+(?:\.\d+)?)(?:\s*(?:은|는|계산해줘|=|\?)?)*$/);
+ if(calc){
+  const a=Number(calc[1]),b=Number(calc[3]),op=calc[2];
+  const result=op==='+'||op==='＋'?a+b:op==='-'?a-b:['/','÷'].includes(op)?a/b:a*b;
+  if(!Number.isFinite(result))return response('That calculation has no finite result, sir.');
+  const value=Number(result.toPrecision(12)).toLocaleString('en-GB',{maximumFractionDigits:12});
+  return response(`The result is ${value}, sir.`);
+ }
+ if(/안녕|hello|자비스|jarvis/.test(s)&&s.length<14)return response('At your service, sir. How may I help?');
+ if(/도움|명령|기능|help|commands|뭘|할 수/.test(s))return response('Try “System diagnostics”, “What time is it?”, “15-minute focus timer”, “Stop focus timer”, “Session briefing”, or a calculation such as 17 × 9.');
+ return response('That command is outside my local repertoire, sir. Ask for help to hear the available commands.');
+}
+function dispatch(q,owner=null){q=q.trim();if(!q)return;if(previewButton)previewButton.click();message(q,true);queue.push({q,owner});if(!processing)processNext()}
+function processNext(){const item=queue.shift();if(!item){processing=false;updateState();resumeListening();return}const {q,owner}=item;processing=true;updateState();setTimeout(()=>{const result=reply(q);commandCount++;lastCommand=q;log(q);message(result.display);if(!owner||session===owner)speak(result.speech);processNext()},window.matchMedia('(prefers-reduced-motion: reduce)').matches?100:620)}
+$('form').onsubmit=e=>{e.preventDefault();const q=$('input').value;$('input').value='';dispatch(q)};document.querySelectorAll('[data-command]').forEach(b=>b.onclick=()=>dispatch(b.dataset.command));$('focusTile').onclick=()=>dispatch(focusEnd?'Stop focus timer':'Start a 25-minute focus timer');
+function tab(activity){
+ $('chat').hidden=activity;$('activity').hidden=!activity;
+ (activity?$('homeTab'):$('logTab')).removeAttribute('aria-current');
+ (activity?$('logTab'):$('homeTab')).setAttribute('aria-current','page');
+}
+$('textBtn').onclick=()=>{if(session)stopAudio();tab(false);$('console').showModal();$('input').focus();$('messages').scrollTop=$('messages').scrollHeight};
+$('closeConsole').onclick=()=>$('console').close();
+$('homeTab').onclick=()=>tab(false);$('logTab').onclick=()=>tab(true);
+$('expandBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{caption('Full screen is unavailable in this browser.')}};
+document.addEventListener('fullscreenchange',()=>{$('expandBtn').title=$('expandBtn').ariaLabel=document.fullscreenElement?'Exit full screen':'Enter full screen'});
+setSound();updateState();
+message('All systems online, sir.\nHow may I help?',false,true);log('JARVIS core initialised · Console connected');tick();setInterval(tick,1000);
+</script>
+<script src="canvas.js"></script>
+<script src="core-gl.js"></script>
+<script src="core.js"></script>
+</body>
+</html>
