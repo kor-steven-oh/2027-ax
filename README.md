@@ -7,6 +7,7 @@ S.LSI AX Challenge는 구성원이 현업의 난제에 도전하고 AI 해결안
 | 프로젝트 | 페이지 | 최종 영상 | 작업 기록 |
 | --- | --- | --- | --- |
 | AX Challenge 2027 랜딩 페이지 · 매치 컷과 인터랙티브 전광판 | <a href="https://kor-steven-oh.github.io/2027-ax/ax-challenge-landing/" target="_blank" rel="noopener noreferrer">랜딩 열기</a> | [8초 MP4](ax-challenge-landing/ax-match-cut.mp4) | [기획과 에셋](ax-challenge-landing/README.md) |
+| 모션 그래픽 ver2 샘플 · Motion Studies | <a href="https://kor-steven-oh.github.io/2027-ax/ver2/" target="_blank" rel="noopener noreferrer">세 편 연속 재생</a> | [쇼릴](ver2/showreel.mp4) · [티저](ver2/never-static.mp4) · [아이덴티티](ver2/ax-identity.mp4) | [편집과 출력](ver2/README.md) |
 | 모션 그래픽 1 · SEBIN OH 쇼릴 | <a href="https://kor-steven-oh.github.io/2027-ax/motion-graphics/" target="_blank" rel="noopener noreferrer">플레이어 열기</a> | [35초 MP4](motion-graphics/showreel.mp4) | [제작 기록](motion-graphics/README.md) |
 | 모션 그래픽 2 · S.LSI AX Challenge | <a href="https://kor-steven-oh.github.io/2027-ax/motion-graphics-02/" target="_blank" rel="noopener noreferrer">플레이어 열기</a> | [10.8초 MP4](motion-graphics-02/never-static.mp4) | [제작 기록](motion-graphics-02/README.md) |
 | 모션 그래픽 3 · AX Identity in Reverse | <a href="https://kor-steven-oh.github.io/2027-ax/motion-graphics-03/" target="_blank" rel="noopener noreferrer">플레이어 열기</a> | [60fps MP4](motion-graphics-03/ax-identity.mp4) | [제작 기록](motion-graphics-03/README.md) |

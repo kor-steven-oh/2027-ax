@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Motion studies · ver2</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../motion-graphics-02/assets/fonts.css">
+<link rel="stylesheet" href="../../motion-graphics/fonts/poppins.css">
+<style>
+  body { margin:0; background:#111; display:grid; place-items:center; height:100svh }
+  canvas { width:min(100vw,177.77778svh) }
+</style>
+<canvas width="1920" height="1080"></canvas>
+<script src="studio.js"></script>
+<script src="metal.js"></script>
+<script src="sebin.js"></script>
+<script src="challenge.js"></script>
+<script src="identity.js"></script>
+<script>
+const films = [sebin, challenge, identity];
+const lengths = [2100,648,478];
+const [film, start] = location.hash.slice(1).split('/').map(Number);
+const index = (film || 1) - 1;
+let frame = start || 0;
+const exposure = document.createElement("canvas");
+exposure.width = W;
+exposure.height = H;
+const stack = exposure.getContext("2d");
+function draw(n) {
+  frame = Math.min(lengths[index]-1, Math.max(0, n));
+  ctx.save();
+  ctx.scale(canvas.width / W, canvas.height / H);
+  const t=frame/60;
+  // Sample a short shutter only during fast continuous moves, never across a cut.
+  const moving=index===0 && [[.43,2.38],[3.45,3.94],[4.88,5.53],[6.045,6.41],
+    [9.55,10.42],[12.765,12.966],[15.74,15.97],[20,20.46],[23.795,23.99],
+    [30.06,30.49],[31.37,32.09]].some(([a,b])=>t>a&&t<b);
+  if(moving) {
+    for(let i=0;i<5;i++) {
+      films[index](t+(i-2)/720);
+      stack.globalAlpha=1/(i+1);
+      stack.drawImage(canvas,0,0);
+    }
+    ctx.drawImage(exposure,0,0);
+  } else films[index](t);
+  ctx.restore();
+}
+const ready = Promise.all([...document.fonts].map(face => face.load()).concat(
+  Object.values(photos).map(im => im.decode())
+)).then(() => { draw(frame); document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') draw(frame + 1);
+  if (e.key === 'ArrowLeft') draw(frame - 1);
+}) });
+</script>
